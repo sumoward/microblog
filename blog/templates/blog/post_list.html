@@ -1,16 +1,25 @@
 {% extends "_layouts/base.html" %}
-{% load url from future %}
 
 {% block page_title %}Blog posts | {% endblock %}
 
 {% block page_content %}
-<h2>Blog Posts</h2>
+<h1>Blog posts</h1>
 
-<ul>
-    {% for post in post_list %}
-    <li><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></li>
-    {% empty %}
-    <li>Sorry, no posts yet. Check back soon!</li>
-    {% endfor %}
-</ul>
+{% for post in post_list %}
+<article>
+    <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+    <p class="byline">By {{ post.author }} · <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"F j, Y" }}</time></p>
+    <p>{{ post.content|truncatewords:35 }}</p>
+</article>
+{% empty %}
+<p>Sorry, no posts yet. Check back soon!</p>
+{% endfor %}
+
+{% if is_paginated %}
+<nav aria-label="Post pages">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Newer posts</a>{% endif %}
+    <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Older posts</a>{% endif %}
+</nav>
+{% endif %}
 {% endblock %}

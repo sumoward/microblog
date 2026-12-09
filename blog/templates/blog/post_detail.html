@@ -1,11 +1,12 @@
 {% extends "_layouts/base.html" %}
-{% load url from future %}
 
 {% block page_title %}{{ post.title }} | {% endblock %}
 
 {% block page_content %}
-<h2>{{ post.title }}</h2>
-{{ post.content|linebreaks }}
-<p>{{ post.updated_at }}</p>
-<p><a href="{% url 'blog:list' %}">&larr; Blog list</a></p>
+<article>
+    <h1>{{ post.title }}</h1>
+    <p class="byline">By {{ post.author }} · <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"F j, Y" }}</time></p>
+    {{ post.content|linebreaks }}
+</article>
+<p><a href="{% url 'blog:list' %}">&larr; All posts</a></p>
 {% endblock %}

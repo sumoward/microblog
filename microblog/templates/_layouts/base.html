@@ -1,14 +1,21 @@
+{% load static %}
 <!doctype html>
-<html>
+<html lang="en">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block page_title %}{% endblock %}Microblog</title>
-        <link rel="stylesheet" href="{{ STATIC_URL }}css/bootstrap.min.css">
-        <link rel="stylesheet" href="{{ STATIC_URL }}css/bootstrap-responsive.min.css">
+        <link rel="stylesheet" href="{% static 'blog/site.css' %}">
     </head>
     <body>
-        <div class="container">
-            <h1>Welcome to my site!</h1>
+        <header>
+            <nav aria-label="Main navigation">
+                <a href="{% url 'home' %}">Microblog</a>
+                <a href="{% url 'blog:list' %}">Posts</a>
+            </nav>
+        </header>
+        <main>
             {% block page_content %}{% endblock %}
-        </div>
+        </main>
     </body>
 </html>

@@ -1,8 +1,6 @@
 {% extends "_layouts/base.html" %}
-{% load url from future %}
 
 {% block page_content %}
-<div class="row-fluid">
-    <a href="{% url 'blog:list' %}" class="btn">Read my blog</a>
-</div>
+<h1>Welcome to my microblog</h1>
+<p><a href="{% url 'blog:list' %}">Read the latest posts</a></p>
 {% endblock %}
