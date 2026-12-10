@@ -110,6 +110,10 @@ class LegacySlugMigrationTests(TransactionTestCase):
         existing = posts.create(slug="existing-url", title="Title 1", author=author)
         duplicate = posts.create(slug="existing-url", title="Title 2", author=author)
         invalid = posts.create(slug="bad/slug", title="Title 3", author=author, published=False)
+        older_draft = posts.create(
+            slug="public-link", title="Unpublished draft", author=author, published=False
+        )
+        public = posts.create(slug="public-link", title="Public entry", author=author)
 
         MigrationExecutor(connection).migrate(after)
 
@@ -119,6 +123,9 @@ class LegacySlugMigrationTests(TransactionTestCase):
         self.assertEqual(slugs[invalid.pk], "title-3")
         self.assertNotEqual(slugs[blank.pk], "existing-url")
         self.assertFalse(Post.objects.get(pk=invalid.pk).published)
+        self.assertEqual(slugs[older_draft.pk], "unpublished-draft")
+        self.assertEqual(slugs[public.pk], "public-link")
+        self.assertContains(self.client.get("/blog/public-link/"), public.title)
 
 
 class PostModelTest(TestCase):

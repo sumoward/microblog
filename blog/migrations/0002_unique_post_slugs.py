@@ -8,8 +8,15 @@ def repair_slugs(apps, schema_editor):
     posts = apps.get_model("blog", "Post").objects.using(schema_editor.connection.alias)
     for post in posts.order_by("pk").iterator():
         slug = post.slug
-        if re.fullmatch(r"[-\w]+", slug) and not posts.filter(slug=slug, pk__lt=post.pk).exists():
-            continue
+        if re.fullmatch(r"[-\w]+", slug):
+            keeper = (
+                posts.filter(slug=slug)
+                .order_by("-published", "pk")
+                .values_list("pk", flat=True)
+                .first()
+            )
+            if keeper == post.pk:
+                continue
 
         base = slugify(post.title, allow_unicode=True)[:255] or "post"
         candidate = base

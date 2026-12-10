@@ -86,8 +86,9 @@ Back it up first. Rehearse exporting users and posts from a copy of the
 legacy database and importing them into a fresh database, keeping post-author
 references intact. Import post data after applying migrations through
 `blog.0001_initial` and before applying `blog.0002_unique_post_slugs`. The
-second migration preserves valid, distinct slugs, keeps the lowest-ID post's
-URL if multiple posts used the same slug, and repairs blank or invalid slugs.
+second migration preserves valid, distinct slugs and repairs blank or invalid
+slugs. If multiple posts used the same slug, it preserves the URL for the
+lowest-ID published post, or the lowest-ID draft if none are published.
 Verify post URLs, draft visibility, and staff logins before switching traffic.
 Rotate the old checked-in Django secret and reset legacy staff passwords
 as needed before going live.
