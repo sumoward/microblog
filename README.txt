@@ -62,6 +62,12 @@ sites and blog as applied (their tables already exist) and applies the later
 Django migrations normally. The old south_migrationhistory table is no
 longer used and can be dropped.
 
+sites.0002_alter_domain_unique adds a unique constraint on
+django_site.domain. If the old database has several Site rows with the same
+domain, remove or rename the duplicates first:
+
+    SELECT domain, COUNT(*) FROM django_site GROUP BY domain HAVING COUNT(*) > 1;
+
 New schema changes:
 
     python manage.py makemigrations blog
