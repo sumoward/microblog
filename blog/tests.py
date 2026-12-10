@@ -119,3 +119,71 @@ class LegacySlugMigrationTests(TransactionTestCase):
         self.assertEqual(slugs[invalid.pk], "title-3")
         self.assertNotEqual(slugs[blank.pk], "existing-url")
         self.assertFalse(Post.objects.get(pk=invalid.pk).published)
+
+
+class PostModelTest(TestCase):
+    def setUp(self):
+        self.author = get_user_model().objects.create_user("author", password="pw")
+
+    def test_slug_generated_from_title(self):
+        post = Post.objects.create(title="Hello World", content="x", author=self.author)
+        self.assertEqual(post.slug, "hello-world")
+        self.assertEqual(str(post), "Hello World")
+        self.assertEqual(post.get_absolute_url(), "/blog/hello-world/")
+
+    def test_live_only_returns_published(self):
+        Post.objects.create(title="Live", content="x", author=self.author)
+        Post.objects.create(title="Draft", content="x", author=self.author, published=False)
+        self.assertEqual([p.title for p in Post.objects.live()], ["Live"])
+
+
+class SmokeTest(TestCase):
+    def setUp(self):
+        author = get_user_model().objects.create_user("author", password="pw")
+        Post.objects.create(title="Live", content="Body text", author=author)
+        Post.objects.create(title="Draft", content="x", author=author, published=False)
+
+    def test_homepage(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, reverse("blog:list"))
+        self.assertContains(response, "/static/blog/site.css")
+
+    def test_post_list_shows_only_published(self):
+        response = self.client.get(reverse("blog:list"))
+        self.assertContains(response, "Live")
+        self.assertNotContains(response, "Draft")
+
+    def test_post_detail(self):
+        self.assertContains(self.client.get("/blog/live/"), "Body text")
+        self.assertEqual(self.client.get("/blog/draft/").status_code, 404)
+
+    def test_admin_login_page(self):
+        self.assertEqual(self.client.get("/admin/login/").status_code, 200)
+
+
+@override_settings(
+    ALLOWED_HOSTS=["example.herokuapp.com"],
+    SECURE_PROXY_SSL_HEADER=("HTTP_X_FORWARDED_PROTO", "https"),
+    SECURE_SSL_REDIRECT=True,
+    CSRF_COOKIE_SECURE=True,
+)
+class ProxyHttpsCsrfTest(TestCase):
+    def test_admin_login_post_behind_https_proxy(self):
+        get_user_model().objects.create_superuser("admin", "a@example.com", "pw")
+        client = self.client_class(enforce_csrf_checks=True)
+        login_url = reverse("admin:login")
+        client.get(
+            login_url,
+            HTTP_HOST="example.herokuapp.com",
+            HTTP_X_FORWARDED_PROTO="https",
+        )
+        admin_url = reverse("admin:index")
+        token = client.cookies["csrftoken"].value
+        response = client.post(
+            login_url,
+            {"username": "admin", "password": "pw", "csrfmiddlewaretoken": token, "next": admin_url},
+            HTTP_HOST="example.herokuapp.com",
+            HTTP_ORIGIN="https://example.herokuapp.com",
+            HTTP_X_FORWARDED_PROTO="https",
+        )
+        self.assertRedirects(response, admin_url, fetch_redirect_response=False)

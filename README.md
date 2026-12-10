@@ -1,15 +1,15 @@
 # Microblog
 
-A small, single-site microblog built on Django 5.2 LTS. Readers can browse
+A small, single-site microblog built on Django 6.1. Readers can browse
 published posts without an account. Editors use Django admin to write and
 control which posts appear on the public site.
 
 ## Run locally
 
-With Python 3.12:
+With Python 3.15.3 (the version pinned in `.python-version`):
 
 ```sh
-python3.12 -m venv .venv
+python3.15 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 export DJANGO_DEBUG=1
@@ -37,7 +37,7 @@ DJANGO_DEBUG=1 python manage.py makemigrations --check --dry-run
 DJANGO_DEBUG=1 python manage.py test
 ```
 
-GitHub Actions runs the same checks on Python 3.12 using SQLite.
+GitHub Actions runs the same checks on the pinned Python version using SQLite.
 
 ## Deploy
 
@@ -78,6 +78,9 @@ releases that change the schema.
 
 ### Moving data from the South version
 
+If your database is already on the native Django migrations from this
+repository, back it up and run `python manage.py migrate` as usual.
+
 Do not point the updated app directly at a live Django 1.5/South database.
 Back it up first. Rehearse exporting users and posts from a copy of the
 legacy database and importing them into a fresh database, keeping post-author
@@ -88,3 +91,10 @@ URL if multiple posts used the same slug, and repairs blank or invalid slugs.
 Verify post URLs, draft visibility, and staff logins before switching traffic.
 Rotate the old checked-in Django secret and reset legacy staff passwords
 as needed before going live.
+
+If rehearsing an in-place upgrade on a restored copy instead, you may need
+`python manage.py migrate --fake-initial`. Use it only after checking that the
+legacy tables match their corresponding initial migrations; Django does not
+verify that their schemas match. If the copy has duplicate rows with the same
+`django_site.domain`, resolve those duplicates before applying
+`sites.0002_alter_domain_unique`.

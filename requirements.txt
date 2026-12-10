@@ -1,5 +1,7 @@
-Django==5.2.20
+Django==6.1.4
+asgiref==3.13.0
 dj-database-url==3.1.2
 gunicorn==27.0.1
 psycopg[binary]==3.3.10
+sqlparse==0.6.1
 whitenoise==6.12.0
