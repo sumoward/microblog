@@ -3,7 +3,7 @@ from django.views.generic import ListView, DetailView
 from .models import Post
 
 
-class PublishedPostsMixin(object):
+class PublishedPostsMixin:
     def get_queryset(self):
         return self.model.objects.live()
 

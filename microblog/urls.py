@@ -1,23 +1,22 @@
 from django.conf import settings
-from django.conf.urls import patterns, include, url
 from django.contrib import admin
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 from . import views
 
-admin.autodiscover()
-
-urlpatterns = patterns('',
+urlpatterns = [
     # Examples:
-    # url(r'^$', 'microblog.views.home', name='home'),
-    # url(r'^microblog/', include('microblog.foo.urls')),
-    url(r"^$", views.HomepageView.as_view(), name="home"),
-    url(r"^blog/", include("blog.urls", namespace="blog")),
+    # path("", microblog.views.home, name="home"),
+    # path("microblog/", include("microblog.foo.urls")),
+    path("", views.HomepageView.as_view(), name="home"),
+    path("blog/", include("blog.urls", namespace="blog")),
 
-    url(r'^admin/', include(admin.site.urls)),
-)
+    path("admin/", admin.site.urls),
+]
 
-urlpatterns += patterns('',
-    (r'^static/(.*)$', 'django.views.static.serve', {
-        'document_root': settings.STATIC_ROOT
+urlpatterns += [
+    re_path(r"^static/(.*)$", serve, {
+        "document_root": settings.STATIC_ROOT
     }),
-)
+]
