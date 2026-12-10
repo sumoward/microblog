@@ -43,3 +43,19 @@ class SmokeTest(TestCase):
 
     def test_admin_login_page(self):
         self.assertEqual(self.client.get("/admin/login/").status_code, 200)
+
+
+class ProxyHttpsCsrfTest(TestCase):
+    def test_admin_login_post_behind_https_proxy(self):
+        User.objects.create_superuser("admin", "a@example.com", "pw")
+        client = self.client_class(enforce_csrf_checks=True)
+        client.get("/admin/login/")
+        token = client.cookies["csrftoken"].value
+        response = client.post(
+            "/admin/login/",
+            {"username": "admin", "password": "pw", "csrfmiddlewaretoken": token},
+            HTTP_HOST="example.herokuapp.com",
+            HTTP_ORIGIN="https://example.herokuapp.com",
+            HTTP_X_FORWARDED_PROTO="https",
+        )
+        self.assertEqual(response.status_code, 302)

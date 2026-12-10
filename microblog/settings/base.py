@@ -26,6 +26,10 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Heroku's router terminates HTTPS and forwards plain HTTP with this header;
+# without it CSRF origin checks reject HTTPS form posts (e.g. admin login).
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 # Local time zone for this installation. Choices can be found here:
 # http://en.wikipedia.org/wiki/List_of_tz_zones_by_name
 # although not all choices may be available on all operating systems.
