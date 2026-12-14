@@ -99,3 +99,14 @@ legacy tables match their corresponding initial migrations; Django does not
 verify that their schemas match. If the copy has duplicate rows with the same
 `django_site.domain`, resolve those duplicates before applying
 `sites.0002_alter_domain_unique`.
+
+## Documentation
+
+- [Wiki seed pages](wiki/Home.md), including [AI Lessons Learned](wiki/AI-Lessons-Learned.md) — to be published to the GitHub wiki
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
